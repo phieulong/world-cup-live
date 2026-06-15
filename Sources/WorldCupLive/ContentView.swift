@@ -1,0 +1,324 @@
+import SwiftUI
+
+struct ContentView: View {
+    @EnvironmentObject var store: Store
+
+    var body: some View {
+        ZStack {
+            // World Cup themed gradient backdrop.
+            LinearGradient(
+                colors: [Color(red: 0.05, green: 0.10, blue: 0.30),
+                         Color(red: 0.30, green: 0.05, blue: 0.22)],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                header
+                if store.syncing && store.syncTotal > 0 {
+                    ProgressView(value: Double(store.syncDone), total: Double(store.syncTotal))
+                        .progressViewStyle(.linear)
+                        .tint(.cyan)
+                        .frame(height: 2)
+                }
+                Divider().background(Color.white.opacity(0.15))
+                content
+            }
+        }
+        .frame(minWidth: 1000, minHeight: 640)
+        .preferredColorScheme(.dark)
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        HStack(spacing: 14) {
+            Text("⚽️").font(.system(size: 30))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("FIFA World Cup 2026")
+                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundColor(.white)
+                HStack(spacing: 6) {
+                    if store.loading || store.syncing {
+                        ProgressView().scaleEffect(0.5).frame(width: 12, height: 12)
+                    }
+                    Text(statusLine)
+                        .font(.system(size: 11))
+                        .foregroundColor(.white.opacity(0.6))
+                }
+            }
+            Spacer()
+            // At-a-glance counts so the operator sees the whole picture instantly.
+            countPill(value: store.live.count, label: "ĐANG ĐÁ", accent: .red, pulse: !store.live.isEmpty)
+            countPill(value: store.upcoming.count, label: "SẮP TỚI", accent: .cyan)
+            countPill(value: store.finished.count, label: "ĐÃ XONG", accent: .green)
+            Button {
+                Task { await store.refresh() }
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.white)
+                    .padding(8)
+                    .background(Color.white.opacity(0.12))
+                    .clipShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .help("Làm mới")
+        }
+        .padding(.horizontal, 22)
+        .padding(.vertical, 14)
+    }
+
+    private func countPill(value: Int, label: String, accent: Color, pulse: Bool = false) -> some View {
+        HStack(spacing: 7) {
+            if pulse { Circle().fill(accent).frame(width: 8, height: 8) }
+            Text("\(value)")
+                .font(.system(size: 20, weight: .heavy, design: .rounded))
+                .foregroundColor(.white)
+                .monospacedDigit()
+            Text(label)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundColor(accent)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(Capsule().fill(accent.opacity(0.16)))
+        .overlay(Capsule().stroke(accent.opacity(0.4), lineWidth: 1))
+    }
+
+    private var statusLine: String {
+        if let e = store.errorText { return e }
+        if store.syncing {
+            let pct = store.syncTotal > 0 ? " (\(store.syncDone)/\(store.syncTotal) đội)" : ""
+            let base = store.matches.isEmpty ? "Đang tải lịch thi đấu…" : "Đang cập nhật nền…"
+            return "\(base)\(pct)"
+        }
+        if let t = store.lastUpdated {
+            let f = DateFormatter(); f.dateFormat = "HH:mm:ss"
+            return "Cập nhật \(f.string(from: t)) · tự động mỗi 30s"
+        }
+        return "Đang tải lịch thi đấu…"
+    }
+
+    // MARK: Content — two columns, minimal scrolling
+
+    private var content: some View {
+        if store.matches.isEmpty && store.loading {
+            return AnyView(
+                ProgressView("Đang tải…")
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            )
+        }
+        return AnyView(
+            HStack(alignment: .top, spacing: 0) {
+                // LEFT — what's happening / already happened.
+                leftColumn
+                    .frame(maxWidth: .infinity)
+                Divider().background(Color.white.opacity(0.12))
+                // RIGHT — what's coming up, grouped by date.
+                rightColumn
+                    .frame(maxWidth: .infinity)
+            }
+        )
+    }
+
+    private var leftColumn: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 18) {
+                section(title: "🔴 ĐANG ĐÁ", matches: store.live, accent: .red, highlight: true,
+                        empty: "Hiện chưa có trận nào đang diễn ra.")
+                section(title: "✅ ĐÃ KẾT THÚC", matches: store.finished, accent: .green,
+                        empty: "Chưa có kết quả.")
+            }
+            .padding(20)
+        }
+    }
+
+    private var rightColumn: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 18) {
+                Text("📅 SẮP DIỄN RA")
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundColor(.cyan)
+                    .padding(.leading, 4)
+                if store.upcoming.isEmpty {
+                    emptyHint("Chưa có lịch sắp tới.")
+                } else {
+                    ForEach(upcomingByDay, id: \.0) { day, matches in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(matches.first?.dayLabel ?? day)
+                                .font(.system(size: 11, weight: .heavy))
+                                .foregroundColor(.white.opacity(0.85))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 3)
+                                .background(Capsule().fill(Color.cyan.opacity(0.18)))
+                            ForEach(matches) { m in
+                                MatchRow(match: m, accent: .cyan)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(20)
+        }
+    }
+
+    /// Upcoming matches grouped by calendar day, days in chronological order.
+    private var upcomingByDay: [(String, [Match])] {
+        let groups = Dictionary(grouping: store.upcoming, by: { $0.dayKey })
+        return groups.keys.sorted().map { key in
+            (key, groups[key]!.sorted { ($0.kickoff ?? .distantFuture) < ($1.kickoff ?? .distantFuture) })
+        }
+    }
+
+    @ViewBuilder
+    private func section(title: String, matches: [Match], accent: Color,
+                         highlight: Bool = false, empty: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Text(title)
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundColor(accent)
+                Text("(\(matches.count))")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(.white.opacity(0.4))
+            }
+            .padding(.leading, 4)
+            if matches.isEmpty {
+                emptyHint(empty)
+            } else {
+                ForEach(matches) { m in
+                    MatchRow(match: m, accent: accent, highlight: highlight)
+                }
+            }
+        }
+    }
+
+    private func emptyHint(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 12))
+            .foregroundColor(.white.opacity(0.35))
+            .padding(.vertical, 14)
+            .padding(.horizontal, 4)
+    }
+}
+
+struct MatchRow: View {
+    let match: Match
+    let accent: Color
+    var highlight: Bool = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            // Date + time column, so the operator sees *when* without extra taps.
+            VStack(spacing: 2) {
+                Text(match.dayLabel)
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(.white.opacity(0.5))
+                    .lineLimit(1)
+                Text(match.timeText)
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .foregroundColor(.white.opacity(0.85))
+                    .monospacedDigit()
+            }
+            .frame(width: 62)
+
+            // Home
+            teamSide(name: match.home, badge: match.homeBadge, alignment: .trailing)
+
+            // Center: score / vs + status
+            VStack(spacing: 4) {
+                Text(match.scoreText)
+                    .font(.system(size: 18, weight: .heavy, design: .rounded))
+                    .foregroundColor(.white)
+                    .monospacedDigit()
+                statusChip
+            }
+            .frame(minWidth: 72)
+
+            // Away
+            teamSide(name: match.away, badge: match.awayBadge, alignment: .leading)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 14)
+                .fill(rowFill)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(strokeColor, lineWidth: strokeWidth)
+        )
+        // Marquee fixtures (two top teams) get a soft golden glow to pop out.
+        .shadow(color: match.isBlockbuster ? Self.gold.opacity(0.5) : .clear,
+                radius: match.isBlockbuster ? 10 : 0)
+        .overlay(alignment: .topTrailing) {
+            if match.isBlockbuster {
+                Text("⭐️ ĐẠI CHIẾN")
+                    .font(.system(size: 9, weight: .heavy))
+                    .foregroundColor(.black)
+                    .padding(.horizontal, 7).padding(.vertical, 2)
+                    .background(Capsule().fill(Self.gold))
+                    .offset(x: -6, y: -7)
+            }
+        }
+    }
+
+    static let gold = Color(red: 1.0, green: 0.82, blue: 0.25)
+
+    // A top-team match is tinted/outlined gold; a live match keeps its red accent.
+    // Blockbuster (2 top) > live highlight > single-top > plain.
+    private var rowFill: Color {
+        if match.isBlockbuster { return Self.gold.opacity(0.16) }
+        if highlight { return Color.white.opacity(0.14) }
+        if match.hasTopTeam { return Self.gold.opacity(0.08) }
+        return Color.white.opacity(0.07)
+    }
+
+    private var strokeColor: Color {
+        if match.isBlockbuster { return Self.gold.opacity(0.9) }
+        if highlight { return accent.opacity(0.7) }
+        if match.hasTopTeam { return Self.gold.opacity(0.45) }
+        return .clear
+    }
+
+    private var strokeWidth: CGFloat { match.isBlockbuster ? 2 : 1.5 }
+
+    private func teamSide(name: String, badge: String?, alignment: HorizontalAlignment) -> some View {
+        let isTop = alignment == .trailing ? match.homeIsTop : match.awayIsTop
+        return HStack(spacing: 8) {
+            if alignment == .leading { Badge(url: badge) }
+            HStack(spacing: 3) {
+                if isTop && alignment == .leading {
+                    Text("⭐️").font(.system(size: 10))
+                }
+                Text(name)
+                    .font(.system(size: 14, weight: isTop ? .bold : .semibold))
+                    .foregroundColor(isTop ? Self.gold : .white)
+                    .lineLimit(2)
+                    .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
+                if isTop && alignment == .trailing {
+                    Text("⭐️").font(.system(size: 10))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .trailing)
+            if alignment == .trailing { Badge(url: badge) }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var statusChip: some View {
+        HStack(spacing: 4) {
+            if match.state == .live {
+                Circle().fill(Color.red).frame(width: 6, height: 6)
+            }
+            Text(match.statusLabel)
+                .font(.system(size: 10, weight: .bold))
+        }
+        .foregroundColor(match.state == .live ? .red : .white.opacity(0.55))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(Capsule().fill(match.state == .live ? Color.red.opacity(0.18) : Color.white.opacity(0.08)))
+    }
+}

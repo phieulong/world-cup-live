@@ -1,0 +1,66 @@
+client:
+  name: basic
+  file-system: device-agnostic
+tools: {}
+targets:
+  "PackageStructure": ["<PackageStructure>"]
+  "WorldCupLive-arm64-apple-macosx26.0-release.exe": ["<WorldCupLive-arm64-apple-macosx26.0-release.exe>"]
+  "WorldCupLive-arm64-apple-macosx26.0-release.module": ["<WorldCupLive-arm64-apple-macosx26.0-release.module>"]
+  "main": ["<WorldCupLive-arm64-apple-macosx26.0-release.exe>","<WorldCupLive-arm64-apple-macosx26.0-release.module>"]
+  "test": ["<WorldCupLive-arm64-apple-macosx26.0-release.exe>","<WorldCupLive-arm64-apple-macosx26.0-release.module>"]
+default: "main"
+nodes:
+  "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+commands:
+  "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/API.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/App.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Badge.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Models.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Store.swift"]
+    outputs: ["/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/sources"]
+    description: "Write auxiliary file /Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/sources"
+
+  "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.product/Objects.LinkFileList":
+    tool: write-auxiliary-file
+    inputs: ["<link-file-list>","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/API.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/App.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Badge.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Store.swift.o"]
+    outputs: ["/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.product/Objects.LinkFileList"]
+    description: "Write auxiliary file /Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.product/Objects.LinkFileList"
+
+  "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt":
+    tool: write-auxiliary-file
+    inputs: ["<swift-get-version>","/Library/Developer/CommandLineTools/usr/bin/swiftc"]
+    outputs: ["/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"]
+    always-out-of-date: "true"
+    description: "Write auxiliary file /Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"
+
+  "<WorldCupLive-arm64-apple-macosx26.0-release.exe>":
+    tool: phony
+    inputs: ["/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive"]
+    outputs: ["<WorldCupLive-arm64-apple-macosx26.0-release.exe>"]
+
+  "<WorldCupLive-arm64-apple-macosx26.0-release.module>":
+    tool: phony
+    inputs: ["/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/API.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/App.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Badge.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Store.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/Modules/WorldCupLive.swiftmodule"]
+    outputs: ["<WorldCupLive-arm64-apple-macosx26.0-release.module>"]
+
+  "C.WorldCupLive-arm64-apple-macosx26.0-release.exe":
+    tool: shell
+    inputs: ["/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/API.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/App.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Badge.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Store.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.product/Objects.LinkFileList"]
+    outputs: ["/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive"]
+    description: "Linking ./.build/arm64-apple-macosx/release/WorldCupLive"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-L","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release","-o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive","-module-name","WorldCupLive","-Xlinker","-no_warn_duplicate_libraries","-emit-executable","-Xlinker","-dead_strip","-Xlinker","-alias","-Xlinker","_WorldCupLive_main","-Xlinker","_main","-Xlinker","-rpath","-Xlinker","@loader_path","@/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.product/Objects.LinkFileList","-Xlinker","-rpath","-Xlinker","/Library/Developer/CommandLineTools/usr/lib/swift-6.2/macosx","-target","arm64-apple-macosx13.0","-I","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-L","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-plugin-path","/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-g"]
+
+  "C.WorldCupLive-arm64-apple-macosx26.0-release.module":
+    tool: shell
+    inputs: ["/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/API.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/App.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Badge.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Models.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Store.swift","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/sources"]
+    outputs: ["/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/API.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/App.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Badge.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Store.swift.o","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/Modules/WorldCupLive.swiftmodule"]
+    description: "Compiling Swift Module 'WorldCupLive' (6 sources)"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-module-name","WorldCupLive","-emit-dependencies","-emit-module","-emit-module-path","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/Modules/WorldCupLive.swiftmodule","-output-file-map","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/output-file-map.json","-whole-module-optimization","-num-threads","10","-c","@/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/sources","-I","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/Modules","-target","arm64-apple-macosx13.0","-whole-module-optimization","-num-threads","10","-serialize-diagnostics","-O","-j10","-DSWIFT_PACKAGE","-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE","-module-cache-path","/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/ModuleCache","-parseable-output","-Xfrontend","-entry-point-function-name","-Xfrontend","WorldCupLive_main","-swift-version","5","-I","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-L","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-plugin-path","/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-g","-Xcc","-isysroot","-Xcc","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-Xcc","-fPIC","-Xcc","-g","-package-name","worldcuplive"]
+
+  "PackageStructure":
+    tool: package-structure-tool
+    inputs: ["/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/","/Users/pc00002270/BnKProjects/WorldCupLive/Package.swift","/Users/pc00002270/BnKProjects/WorldCupLive/Package.resolved"]
+    outputs: ["<PackageStructure>"]
+    description: "Planning build"
+    allow-missing-inputs: true
+

@@ -1,0 +1,314 @@
+{
+  "builtTestProducts" : [
+
+  ],
+  "copyCommands" : {
+
+  },
+  "explicitTargetDependencyImportCheckingMode" : {
+    "none" : {
+
+    }
+  },
+  "generatedSourceTargetSet" : [
+
+  ],
+  "pluginDescriptions" : [
+
+  ],
+  "swiftCommands" : {
+    "C.WorldCupLive-arm64-apple-macosx26.0-release.module" : {
+      "executable" : "/Library/Developer/CommandLineTools/usr/bin/swiftc",
+      "fileList" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/sources",
+      "importPath" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/API.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/App.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Badge.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Models.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Store.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/sources"
+        }
+      ],
+      "isLibrary" : false,
+      "moduleName" : "WorldCupLive",
+      "moduleOutputPath" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/Modules/WorldCupLive.swiftmodule",
+      "objects" : [
+        "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/API.swift.o",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/App.swift.o",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Badge.swift.o",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swift.o",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Store.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "arm64-apple-macosx13.0",
+        "-whole-module-optimization",
+        "-num-threads",
+        "10",
+        "-serialize-diagnostics",
+        "-O",
+        "-j10",
+        "-DSWIFT_PACKAGE",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+        "-module-cache-path",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/ModuleCache",
+        "-parseable-output",
+        "-Xfrontend",
+        "-entry-point-function-name",
+        "-Xfrontend",
+        "WorldCupLive_main",
+        "-swift-version",
+        "5",
+        "-I",
+        "/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+        "-L",
+        "/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+        "-plugin-path",
+        "/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+        "-g",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "worldcuplive"
+      ],
+      "outputFileMapPath" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/API.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/App.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Badge.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Store.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/Modules/WorldCupLive.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : false,
+      "sources" : [
+        "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/API.swift",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/App.swift",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Badge.swift",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Models.swift",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Store.swift"
+      ],
+      "tempsPath" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build",
+      "wholeModuleOptimization" : true
+    }
+  },
+  "swiftFrontendCommands" : {
+
+  },
+  "swiftTargetScanArgs" : {
+    "WorldCupLive" : [
+      "/Library/Developer/CommandLineTools/usr/bin/swiftc",
+      "-module-name",
+      "WorldCupLive",
+      "-package-name",
+      "worldcuplive",
+      "-c",
+      "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/API.swift",
+      "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/App.swift",
+      "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Badge.swift",
+      "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift",
+      "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Models.swift",
+      "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Store.swift",
+      "-I",
+      "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/Modules",
+      "-target",
+      "arm64-apple-macosx13.0",
+      "-whole-module-optimization",
+      "-num-threads",
+      "10",
+      "-serialize-diagnostics",
+      "-O",
+      "-j10",
+      "-DSWIFT_PACKAGE",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+      "-module-cache-path",
+      "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/ModuleCache",
+      "-parseable-output",
+      "-Xfrontend",
+      "-entry-point-function-name",
+      "-Xfrontend",
+      "WorldCupLive_main",
+      "-swift-version",
+      "5",
+      "-I",
+      "/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+      "-L",
+      "/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+      "-plugin-path",
+      "/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+      "-g",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "worldcuplive",
+      "-driver-use-frontend-path",
+      "/Library/Developer/CommandLineTools/usr/bin/swiftc"
+    ]
+  },
+  "targetDependencyMap" : {
+    "WorldCupLive" : [
+
+    ]
+  },
+  "testDiscoveryCommands" : {
+
+  },
+  "testEntryPointCommands" : {
+
+  },
+  "traitConfiguration" : {
+    "default" : {
+
+    }
+  },
+  "writeCommands" : {
+    "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/API.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/App.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Badge.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Models.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Store.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/sources"
+    },
+    "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.product/Objects.LinkFileList" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<link-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/API.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/App.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Badge.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Store.swift.o"
+        }
+      ],
+      "outputFilePath" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.product/Objects.LinkFileList"
+    },
+    "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt" : {
+      "alwaysOutOfDate" : true,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<swift-get-version>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Library/Developer/CommandLineTools/usr/bin/swiftc"
+        }
+      ],
+      "outputFilePath" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"
+    }
+  }
+}
