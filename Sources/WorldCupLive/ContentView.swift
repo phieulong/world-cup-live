@@ -1,7 +1,25 @@
 import SwiftUI
 
+/// Filter for the "upcoming" column, so the operator can cut to the good games.
+enum UpcomingFilter: String, CaseIterable, Identifiable {
+    case all = "Tất cả"
+    case good = "Trận hay"        // at least one top team
+    case blockbuster = "Đại chiến" // both teams top
+
+    var id: String { rawValue }
+
+    func keep(_ m: Match) -> Bool {
+        switch self {
+        case .all:         return true
+        case .good:        return m.hasTopTeam
+        case .blockbuster: return m.isBlockbuster
+        }
+    }
+}
+
 struct ContentView: View {
     @EnvironmentObject var store: Store
+    @State private var upcomingFilter: UpcomingFilter = .all
 
     var body: some View {
         ZStack {
@@ -25,7 +43,7 @@ struct ContentView: View {
                 content
             }
         }
-        .frame(minWidth: 1000, minHeight: 640)
+        .frame(minWidth: 1100, minHeight: 700)
         .preferredColorScheme(.dark)
     }
 
@@ -138,12 +156,28 @@ struct ContentView: View {
     private var rightColumn: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
-                Text("📅 SẮP DIỄN RA")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(.cyan)
-                    .padding(.leading, 4)
+                HStack(spacing: 6) {
+                    Text("📅 SẮP DIỄN RA")
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .foregroundColor(.cyan)
+                    Text("(\(filteredUpcoming.count))")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(.white.opacity(0.4))
+                }
+                .padding(.leading, 4)
+
+                Picker("Lọc", selection: $upcomingFilter) {
+                    ForEach(UpcomingFilter.allCases) { f in
+                        Text(f.rawValue).tag(f)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+
                 if store.upcoming.isEmpty {
                     emptyHint("Chưa có lịch sắp tới.")
+                } else if filteredUpcoming.isEmpty {
+                    emptyHint("Không có trận nào khớp bộ lọc.")
                 } else {
                     ForEach(upcomingByDay, id: \.0) { day, matches in
                         VStack(alignment: .leading, spacing: 8) {
@@ -164,9 +198,14 @@ struct ContentView: View {
         }
     }
 
-    /// Upcoming matches grouped by calendar day, days in chronological order.
+    /// Upcoming matches after applying the active filter.
+    private var filteredUpcoming: [Match] {
+        store.upcoming.filter { upcomingFilter.keep($0) }
+    }
+
+    /// Filtered upcoming matches grouped by calendar day, days in chronological order.
     private var upcomingByDay: [(String, [Match])] {
-        let groups = Dictionary(grouping: store.upcoming, by: { $0.dayKey })
+        let groups = Dictionary(grouping: filteredUpcoming, by: { $0.dayKey })
         return groups.keys.sorted().map { key in
             (key, groups[key]!.sorted { ($0.kickoff ?? .distantFuture) < ($1.kickoff ?? .distantFuture) })
         }
@@ -210,35 +249,38 @@ struct MatchRow: View {
     var highlight: Bool = false
 
     var body: some View {
-        HStack(spacing: 10) {
-            // Date + time column, so the operator sees *when* without extra taps.
-            VStack(spacing: 2) {
-                Text(match.dayLabel)
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(.white.opacity(0.5))
-                    .lineLimit(1)
-                Text(match.timeText)
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
-                    .monospacedDigit()
+        VStack(spacing: 7) {
+            HStack(spacing: 10) {
+                // Date + time column, so the operator sees *when* without extra taps.
+                VStack(spacing: 2) {
+                    Text(match.dayLabel)
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundColor(.white.opacity(0.5))
+                        .lineLimit(1)
+                    Text(match.timeText)
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .foregroundColor(.white.opacity(0.85))
+                        .monospacedDigit()
+                }
+                .frame(width: 62)
+
+                // Home
+                teamSide(name: match.home, badge: match.homeBadge, alignment: .trailing)
+
+                // Center: score / vs + status
+                VStack(spacing: 4) {
+                    Text(match.scoreText)
+                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                        .foregroundColor(.white)
+                        .monospacedDigit()
+                    statusChip
+                }
+                .frame(minWidth: 72)
+
+                // Away
+                teamSide(name: match.away, badge: match.awayBadge, alignment: .leading)
             }
-            .frame(width: 62)
-
-            // Home
-            teamSide(name: match.home, badge: match.homeBadge, alignment: .trailing)
-
-            // Center: score / vs + status
-            VStack(spacing: 4) {
-                Text(match.scoreText)
-                    .font(.system(size: 18, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
-                    .monospacedDigit()
-                statusChip
-            }
-            .frame(minWidth: 72)
-
-            // Away
-            teamSide(name: match.away, badge: match.awayBadge, alignment: .leading)
+            metaLine
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 12)
@@ -306,6 +348,25 @@ struct MatchRow: View {
             if alignment == .trailing { Badge(url: badge) }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// Stage · venue · attendance — extra context pulled from the API.
+    @ViewBuilder
+    private var metaLine: some View {
+        let parts = [match.stageLabel, match.venueLine, match.crowdLine].compactMap { $0 }
+        if !parts.isEmpty {
+            HStack(spacing: 6) {
+                Image(systemName: "mappin.and.ellipse")
+                    .font(.system(size: 8))
+                Text(parts.joined(separator: "  ·  "))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Spacer(minLength: 0)
+            }
+            .font(.system(size: 9, weight: .medium))
+            .foregroundColor(.white.opacity(0.45))
+            .padding(.leading, 2)
+        }
     }
 
     private var statusChip: some View {

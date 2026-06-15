@@ -14,6 +14,9 @@ struct Match: Identifiable, Equatable, Codable {
     let rawStatus: String   // NS / FT / 1H / 2H / HT / etc.
     let venue: String?
     let round: String?
+    let group: String?      // group letter, e.g. "C" (group stage only)
+    let city: String?       // host city, e.g. "Foxborough, MA"
+    let spectators: Int?    // attendance, when reported
 
     enum State {
         case upcoming, live, finished, other
@@ -87,6 +90,32 @@ struct Match: Identifiable, Equatable, Codable {
         return Self.dayKeyFmt.string(from: k)
     }
 
+    /// Stage label: "Bảng C" during the group stage. (TheSportsDB's `intRound` is
+    /// ambiguous for knockouts — group matches also carry round 1/2/3 — so we only
+    /// label the group, which `strGroup` reports reliably.)
+    var stageLabel: String? {
+        guard let g = group, !g.isEmpty else { return nil }
+        return "Bảng \(g)"
+    }
+
+    /// "Sân vận động · Thành phố", skipping whichever part is missing.
+    var venueLine: String? {
+        let parts = [venue, city].compactMap { $0?.isEmpty == false ? $0 : nil }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// Attendance like "64.146 khán giả", when reported.
+    var crowdLine: String? {
+        guard let s = spectators, s > 0 else { return nil }
+        return "\(Self.groupedNum.string(from: NSNumber(value: s)) ?? "\(s)") khán giả"
+    }
+
+    static let groupedNum: NumberFormatter = {
+        let f = NumberFormatter(); f.numberStyle = .decimal
+        f.groupingSeparator = "."
+        return f
+    }()
+
     static let timeFmt: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "HH:mm"
@@ -128,6 +157,9 @@ struct APIEvent: Decodable {
     let strStatus: String?
     let strVenue: String?
     let intRound: String?
+    let strGroup: String?
+    let strCity: String?
+    let intSpectators: String?
 
     func toMatch() -> Match? {
         guard let id = idEvent,
@@ -144,7 +176,10 @@ struct APIEvent: Decodable {
             kickoff: Self.parseDate(timestamp: strTimestamp, date: dateEvent, time: strTime),
             rawStatus: strStatus ?? "",
             venue: strVenue,
-            round: intRound
+            round: intRound,
+            group: strGroup,
+            city: strCity,
+            spectators: intSpectators.flatMap { Int($0) }
         )
     }
 
