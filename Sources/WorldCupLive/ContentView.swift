@@ -17,9 +17,18 @@ enum UpcomingFilter: String, CaseIterable, Identifiable {
     }
 }
 
+enum MainTab: String, CaseIterable, Identifiable {
+    case matches = "Trận đấu"
+    case standings = "Bảng xếp hạng"
+    case bracket = "Sơ đồ"
+    var id: String { rawValue }
+}
+
 struct ContentView: View {
     @EnvironmentObject var store: Store
     @State private var upcomingFilter: UpcomingFilter = .all
+    @State private var selectedTab: MainTab = .matches
+    @State private var didAutoSelect = false
 
     var body: some View {
         ZStack {
@@ -43,8 +52,18 @@ struct ContentView: View {
                 content
             }
         }
-        .frame(minWidth: 1100, minHeight: 700)
+        .frame(minWidth: 1200, minHeight: 760)
         .preferredColorScheme(.dark)
+        // Pick the tab that fits the tournament phase once, when data first loads;
+        // after that, respect whatever the operator selects manually.
+        .onChange(of: store.ofFixtures.count) { _ in autoSelectTab() }
+        .onAppear { autoSelectTab() }
+    }
+
+    private func autoSelectTab() {
+        guard !didAutoSelect, !store.ofFixtures.isEmpty else { return }
+        didAutoSelect = true
+        selectedTab = store.tournamentPhase == .knockout ? .bracket : .standings
     }
 
     // MARK: Header
@@ -65,6 +84,14 @@ struct ContentView: View {
                         .foregroundColor(.white.opacity(0.6))
                 }
             }
+            Spacer()
+            // Tab switcher — auto-set by phase, manually overridable.
+            Picker("Màn", selection: $selectedTab) {
+                ForEach(MainTab.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
             Spacer()
             // At-a-glance counts so the operator sees the whole picture instantly.
             countPill(value: store.live.count, label: "ĐANG ĐÁ", accent: .red, pulse: !store.live.isEmpty)
@@ -118,27 +145,33 @@ struct ContentView: View {
         return "Đang tải lịch thi đấu…"
     }
 
-    // MARK: Content — two columns, minimal scrolling
+    // MARK: Content — tabbed: matches (2 columns) / standings / bracket
 
+    @ViewBuilder
     private var content: some View {
-        if store.matches.isEmpty && store.loading {
-            return AnyView(
-                ProgressView("Đang tải…")
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            )
-        }
-        return AnyView(
-            HStack(alignment: .top, spacing: 0) {
-                // LEFT — what's happening / already happened.
-                leftColumn
-                    .frame(maxWidth: .infinity)
-                Divider().background(Color.white.opacity(0.12))
-                // RIGHT — what's coming up, grouped by date.
-                rightColumn
-                    .frame(maxWidth: .infinity)
+        if store.matches.isEmpty && store.loading && store.ofFixtures.isEmpty {
+            ProgressView("Đang tải…")
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            switch selectedTab {
+            case .matches:   matchesContent
+            case .standings: StandingsView(fixtures: store.ofFixtures, badges: store.teamBadges)
+            case .bracket:   BracketView(fixtures: store.ofFixtures)
             }
-        )
+        }
+    }
+
+    private var matchesContent: some View {
+        HStack(alignment: .top, spacing: 0) {
+            // LEFT — what's happening / already happened.
+            leftColumn
+                .frame(maxWidth: .infinity)
+            Divider().background(Color.white.opacity(0.12))
+            // RIGHT — what's coming up, grouped by date.
+            rightColumn
+                .frame(maxWidth: .infinity)
+        }
     }
 
     private var leftColumn: some View {
@@ -188,7 +221,7 @@ struct ContentView: View {
                                 .padding(.vertical, 3)
                                 .background(Capsule().fill(Color.cyan.opacity(0.18)))
                             ForEach(matches) { m in
-                                MatchRow(match: m, accent: .cyan)
+                                matchRow(m, accent: .cyan)
                             }
                         }
                     }
@@ -228,10 +261,18 @@ struct ContentView: View {
                 emptyHint(empty)
             } else {
                 ForEach(matches) { m in
-                    MatchRow(match: m, accent: accent, highlight: highlight)
+                    matchRow(m, accent: accent, highlight: highlight)
                 }
             }
         }
+    }
+
+    /// Build a MatchRow with merged scorers (openfootball-preferred) + cards timeline.
+    private func matchRow(_ m: Match, accent: Color, highlight: Bool = false) -> some View {
+        let s = store.scorers(for: m)
+        return MatchRow(match: m, accent: accent, highlight: highlight,
+                        timeline: store.timelines[m.id],
+                        homeScorers: s.home, awayScorers: s.away)
     }
 
     private func emptyHint(_ text: String) -> some View {
@@ -247,6 +288,9 @@ struct MatchRow: View {
     let match: Match
     let accent: Color
     var highlight: Bool = false
+    var timeline: MatchTimeline? = nil       // TheSportsDB: source of cards
+    var homeScorers: [TimelineEvent] = []    // merged (openfootball-preferred) scorers
+    var awayScorers: [TimelineEvent] = []
 
     var body: some View {
         VStack(spacing: 7) {
@@ -280,6 +324,8 @@ struct MatchRow: View {
                 // Away
                 teamSide(name: match.away, badge: match.awayBadge, alignment: .leading)
             }
+            scorersLine
+            cardsLine
             metaLine
         }
         .padding(.vertical, 10)
@@ -348,6 +394,83 @@ struct MatchRow: View {
             if alignment == .trailing { Badge(url: badge) }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// Goal scorers, home on the left (⚽️) and away on the right, with minutes.
+    @ViewBuilder
+    private var scorersLine: some View {
+        if !homeScorers.isEmpty || !awayScorers.isEmpty {
+            HStack(alignment: .top, spacing: 8) {
+                scorerColumn(homeScorers,
+                             missing: max(0, (match.homeScore ?? 0) - homeScorers.count),
+                             alignment: .leading)
+                Image(systemName: "soccerball")
+                    .font(.system(size: 9))
+                    .foregroundColor(.white.opacity(0.5))
+                scorerColumn(awayScorers,
+                             missing: max(0, (match.awayScore ?? 0) - awayScorers.count),
+                             alignment: .trailing)
+            }
+            .font(.system(size: 10, weight: .medium))
+            .foregroundColor(.white.opacity(0.7))
+        }
+    }
+
+    /// "Messi 90'" with a marker for penalty (P) / own goal (OG).
+    private func scorerText(_ g: TimelineEvent) -> String {
+        var s = "\(g.player ?? "—") \(g.minuteText)"
+        switch g.detail {
+        case "Penalty":   s += " (P)"
+        case "Phản lưới": s += " (OG)"
+        default: break
+        }
+        return s
+    }
+
+    private func scorerColumn(_ goals: [TimelineEvent], missing: Int, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 1) {
+            ForEach(goals) { g in
+                Text(scorerText(g))
+                    .lineLimit(1)
+            }
+            // The free API often omits goal events — flag the gap instead of
+            // letting the (incomplete) list look authoritative.
+            if missing > 0 {
+                Text("+\(missing) bàn chưa có tên")
+                    .italic()
+                    .foregroundColor(.white.opacity(0.4))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .trailing)
+    }
+
+    /// Yellow/red card tallies per side, shown only when any card exists.
+    @ViewBuilder
+    private var cardsLine: some View {
+        if let tl = timeline, tl.totalYellow + tl.totalRed > 0 {
+            HStack(spacing: 10) {
+                cardBadges(yellow: tl.homeYellow, red: tl.homeRed)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                cardBadges(yellow: tl.awayYellow, red: tl.awayRed)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .font(.system(size: 10, weight: .semibold))
+        }
+    }
+
+    @ViewBuilder
+    private func cardBadges(yellow: Int, red: Int) -> some View {
+        HStack(spacing: 5) {
+            if yellow > 0 {
+                Label("\(yellow)", systemImage: "rectangle.portrait.fill")
+                    .foregroundColor(Color(red: 1.0, green: 0.82, blue: 0.0))
+            }
+            if red > 0 {
+                Label("\(red)", systemImage: "rectangle.portrait.fill")
+                    .foregroundColor(Color(red: 0.9, green: 0.15, blue: 0.15))
+            }
+        }
+        .labelStyle(.titleAndIcon)
     }
 
     /// Stage · venue · attendance — extra context pulled from the API.

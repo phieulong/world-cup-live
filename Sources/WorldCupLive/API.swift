@@ -22,10 +22,17 @@ actor WorldCupAPI {
     private var base: String { "https://www.thesportsdb.com/api/v1/json/\(key)" }
     private let minSpacing: TimeInterval = 2.0   // respect ~30 req/min sustained
 
-    private var events: [String: Match] = [:]     // idEvent -> match
-    private var teamID: [String: String] = [:]    // team name -> idTeam
+    private var events: [String: Match] = [:]        // idEvent -> match
+    private var teamID: [String: String] = [:]       // team name -> idTeam
+    private var timelines: [String: MatchTimeline] = [:]  // idEvent -> goals/cards/subs
+    private var ofScorers: [String: OFScorers] = [:] // teamPairKey -> full scorer list (openfootball)
+    private var ofFixtures: [OFFixture] = []          // full tournament structure (standings + bracket)
     private var lastRequestAt: Date?
     private var loadedFromDisk = false
+
+    // openfootball: static public-domain JSON with complete goal scorers. Different
+    // host → outside TheSportsDB's throttle/budget; one GET fetches the whole tournament.
+    private let openFootballURL = "https://raw.githubusercontent.com/openfootball/worldcup.json/master/2026/worldcup.json"
 
     // MARK: Disk cache — survive relaunch without hitting the rate-limited API.
 
@@ -39,6 +46,9 @@ actor WorldCupAPI {
     private struct DiskCache: Codable {
         var events: [String: Match]
         var teamID: [String: String]
+        var timelines: [String: MatchTimeline]?   // optional: tolerate older caches
+        var ofScorers: [String: OFScorers]?       // optional: openfootball overlay
+        var ofFixtures: [OFFixture]?              // optional: full tournament structure
     }
 
     /// Load the persisted store. Called once before the first network sync so the
@@ -52,11 +62,24 @@ actor WorldCupAPI {
         }
         events = cache.events
         teamID = cache.teamID
+        timelines = cache.timelines ?? [:]
+        ofScorers = cache.ofScorers ?? [:]
+        ofFixtures = cache.ofFixtures ?? []
         return snapshot()
     }
 
+    /// Cached timelines, for the Store to publish alongside matches.
+    func allTimelines() -> [String: MatchTimeline] { timelines }
+
+    /// Cached openfootball scorers, indexed by teamPairKey.
+    func allOFScorers() -> [String: OFScorers] { ofScorers }
+
+    /// Cached openfootball fixtures (standings + bracket source).
+    func allOFFixtures() -> [OFFixture] { ofFixtures }
+
     private func saveCache() {
-        let cache = DiskCache(events: events, teamID: teamID)
+        let cache = DiskCache(events: events, teamID: teamID, timelines: timelines,
+                              ofScorers: ofScorers, ofFixtures: ofFixtures)
         guard let data = try? JSONEncoder().encode(cache) else { return }
         try? data.write(to: Self.cacheURL, options: .atomic)
     }
@@ -187,6 +210,65 @@ actor WorldCupAPI {
         events.values.sorted {
             ($0.kickoff ?? .distantFuture) < ($1.kickoff ?? .distantFuture)
         }
+    }
+
+    /// Fetch goals/cards/subs for the given match ids and merge into the timeline
+    /// store. Each id is one request, so the Store passes only the ids that need it
+    /// (live matches always; finished matches only until a timeline is cached).
+    /// Returns the full timeline map for the UI.
+    func syncTimelines(_ ids: [String]) async -> [String: MatchTimeline] {
+        var changed = false
+        for id in ids {
+            if let tl = await fetchTimeline(id: id) {
+                timelines[id] = tl
+                changed = true
+            }
+        }
+        if changed { saveCache() }
+        return timelines
+    }
+
+    private func fetchTimeline(id: String) async -> MatchTimeline? {
+        await get("\(base)/lookuptimeline.php?id=\(id)") { data in
+            let r = try JSONDecoder().decode(TimelineResponse.self, from: data)
+            let events = (r.timeline ?? []).compactMap { $0.toEvent() }
+            return MatchTimeline(events: events)
+        }
+    }
+
+    /// Fetch the whole openfootball file (one request, separate host) and store both
+    /// the full fixture list (drives standings + bracket) and the per-team scorer
+    /// index (overlays TheSportsDB's incomplete goal list). Returns the scorer map;
+    /// fixtures are read separately via `allOFFixtures()`.
+    func syncOpenFootball() async -> [String: OFScorers] {
+        guard let url = URL(string: openFootballURL) else { return ofScorers }
+        do {
+            var req = URLRequest(url: url)
+            req.timeoutInterval = 20
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            guard (resp as? HTTPURLResponse)?.statusCode == 200 else { return ofScorers }
+            let root = try JSONDecoder().decode(OFRoot.self, from: data)
+            let fixtures = (root.matches ?? []).compactMap { $0.toFixture() }
+            guard !fixtures.isEmpty else { return ofScorers }
+            ofFixtures = fixtures
+            ofScorers = Self.buildScorers(from: fixtures)
+            saveCache()
+        } catch {
+            // Network/decoding failure → keep whatever's cached.
+        }
+        return ofScorers
+    }
+
+    /// Per-team scorer index keyed by teamPairKey, from fixtures that have goals.
+    private static func buildScorers(from fixtures: [OFFixture]) -> [String: OFScorers] {
+        var built: [String: OFScorers] = [:]
+        for f in fixtures where !f.goals1.isEmpty || !f.goals2.isEmpty {
+            var s = OFScorers()
+            s.byTeam[normalizeTeam(f.team1)] = f.goals1
+            s.byTeam[normalizeTeam(f.team2)] = f.goals2
+            built[teamPairKey(f.team1, f.team2)] = s
+        }
+        return built
     }
 
     // MARK: Raw requests (all throttled)

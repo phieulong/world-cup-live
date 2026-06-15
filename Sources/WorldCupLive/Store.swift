@@ -5,6 +5,9 @@ import UserNotifications
 @MainActor
 final class Store: ObservableObject {
     @Published var matches: [Match] = []
+    @Published var timelines: [String: MatchTimeline] = [:]   // idEvent -> goals/cards/subs (TheSportsDB)
+    @Published var ofScorers: [String: OFScorers] = [:]       // teamPairKey -> full scorers (openfootball)
+    @Published var ofFixtures: [OFFixture] = []               // full tournament structure
     @Published var lastUpdated: Date?
     @Published var loading = false
     @Published var errorText: String?
@@ -32,10 +35,52 @@ final class Store: ObservableObject {
     private let prefetchLead: TimeInterval = 12 * 60    // start watching 12 min before KO
     private let fullInterval: TimeInterval = 2 * 3600   // re-sweep schedule at least this often
     private let maxSleep: TimeInterval     = 2 * 3600   // cap idle sleep so new fixtures surface
+    private let backlogPerCycle = 8                     // finished-match timelines to backfill per sweep
 
     var live: [Match]     { matches.filter { $0.state == .live } }
     var upcoming: [Match] { matches.filter { $0.state == .upcoming || $0.state == .other } }
     var finished: [Match] { matches.filter { $0.state == .finished }.reversed() }
+
+    /// Team name → badge URL, harvested from TheSportsDB matches. Lets the standings
+    /// and bracket (sourced from openfootball, which has no badges) show crests.
+    var teamBadges: [String: String] {
+        var m: [String: String] = [:]
+        for match in matches {
+            if let b = match.homeBadge { m[normalizeTeam(match.home)] = b }
+            if let b = match.awayBadge { m[normalizeTeam(match.away)] = b }
+        }
+        return m
+    }
+
+    enum Phase { case group, knockout }
+
+    /// Current tournament phase, from openfootball fixtures: knockout once any
+    /// knockout match has been played, or once every group match is done; otherwise
+    /// group stage. Drives the default tab. Defaults to .group when data is absent.
+    var tournamentPhase: Phase {
+        guard !ofFixtures.isEmpty else { return .group }
+        let knockoutPlayed = ofFixtures.contains { $0.group == nil && $0.num != nil && $0.played }
+        let groupFixtures = ofFixtures.filter { $0.group != nil }
+        let allGroupDone = !groupFixtures.isEmpty && groupFixtures.allSatisfy { $0.played }
+        return (knockoutPlayed || allGroupDone) ? .knockout : .group
+    }
+
+    /// Goal scorers for a match, home then away. Prefers openfootball's full list
+    /// when it covers this fixture (TheSportsDB's timeline often drops goals); falls
+    /// back to the TheSportsDB timeline scorers otherwise. Cards always come from the
+    /// TheSportsDB timeline (openfootball has none) via `timelines[match.id]`.
+    func scorers(for match: Match) -> (home: [TimelineEvent], away: [TimelineEvent]) {
+        if let s = ofScorers[teamPairKey(match.home, match.away)] {
+            let home = s.byTeam[normalizeTeam(match.home)] ?? []
+            let away = s.byTeam[normalizeTeam(match.away)] ?? []
+            if !home.isEmpty || !away.isEmpty {
+                return (home.sorted { ($0.minute ?? 0) < ($1.minute ?? 0) },
+                        away.sorted { ($0.minute ?? 0) < ($1.minute ?? 0) })
+            }
+        }
+        let tl = timelines[match.id]
+        return (tl?.homeScorers ?? [], tl?.awayScorers ?? [])
+    }
 
     func start() {
         requestNotifPermission()
@@ -100,6 +145,13 @@ final class Store: ObservableObject {
         loading = true
         let cached = await WorldCupAPI.shared.loadCache()
         if !cached.isEmpty { matches = cached; errorText = nil }   // show last session immediately
+        timelines = await WorldCupAPI.shared.allTimelines()        // cached goals/cards, instant
+        ofScorers = await WorldCupAPI.shared.allOFScorers()        // cached full scorers, instant
+        ofFixtures = await WorldCupAPI.shared.allOFFixtures()      // cached structure, instant
+        // openfootball is a cheap single request on a separate host (no TheSportsDB
+        // budget) — refresh it up front so scorers + tables appear before the sweep.
+        ofScorers = await WorldCupAPI.shared.syncOpenFootball()
+        ofFixtures = await WorldCupAPI.shared.allOFFixtures()
         await fullSync()           // refresh window + enrich any teams still worth polling
         firstLoad = false          // only now: avoids a notification burst during initial enrichment
     }
@@ -108,6 +160,25 @@ final class Store: ObservableObject {
     private func liveRefresh() async {
         let today = await WorldCupAPI.shared.dateStrings(daysBack: 0, daysForward: 1)
         apply(await WorldCupAPI.shared.syncDays(today))
+        await enrichTimelines()
+    }
+
+    /// Fetch goals/cards/subs where it matters: every live match (they change), plus
+    /// any finished match whose timeline isn't cached yet (fetched once, then frozen).
+    /// Skips upcoming matches and already-cached finished ones to spare the budget.
+    ///
+    /// Live matches go first (their scores are time-sensitive); the finished backlog
+    /// is drained a few per cycle so a cold start doesn't add ~50 serial requests at
+    /// once — each cached one is permanent, so the backlog shrinks every sweep.
+    private func enrichTimelines() async {
+        let liveIDs = matches.filter { $0.state == .live }.map { $0.id }
+        let backlog = matches
+            .filter { $0.state == .finished && timelines[$0.id] == nil }
+            .map { $0.id }
+            .prefix(backlogPerCycle)
+        let ids = liveIDs + backlog
+        guard !ids.isEmpty else { return }
+        timelines = await WorldCupAPI.shared.syncTimelines(ids)
     }
 
     /// Occasional: re-sweep window + re-enrich teams to catch new fixtures/results.
@@ -117,6 +188,9 @@ final class Store: ObservableObject {
         let days = await WorldCupAPI.shared.dateStrings(daysBack: 6, daysForward: 16)
         apply(await WorldCupAPI.shared.syncDays(days))
         await enrichByTeam()
+        await enrichTimelines()
+        ofScorers = await WorldCupAPI.shared.syncOpenFootball()   // 1 request, separate host
+        ofFixtures = await WorldCupAPI.shared.allOFFixtures()
         lastFullSync = Date()
     }
 

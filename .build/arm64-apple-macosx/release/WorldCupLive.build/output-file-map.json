@@ -22,6 +22,12 @@
     "swift-dependencies": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Badge.swiftdeps",
     "diagnostics": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Badge.dia"
   },
+  "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Bracket.swift": {
+    "object": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Bracket.swift.o",
+    "swiftmodule": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Bracket~partial.swiftmodule",
+    "swift-dependencies": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Bracket.swiftdeps",
+    "diagnostics": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Bracket.dia"
+  },
   "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift": {
     "object": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o",
     "swiftmodule": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView~partial.swiftmodule",
@@ -33,6 +39,12 @@
     "swiftmodule": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models~partial.swiftmodule",
     "swift-dependencies": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swiftdeps",
     "diagnostics": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.dia"
+  },
+  "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Standings.swift": {
+    "object": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Standings.swift.o",
+    "swiftmodule": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Standings~partial.swiftmodule",
+    "swift-dependencies": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Standings.swiftdeps",
+    "diagnostics": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Standings.dia"
   },
   "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Store.swift": {
     "object": "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Store.swift.o",

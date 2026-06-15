@@ -11,6 +11,6 @@ struct WorldCupLiveApp: App {
                 .onAppear { store.start() }
         }
         .windowResizability(.contentSize)
-        .defaultSize(width: 1320, height: 860)
+        .defaultSize(width: 1500, height: 920)
     }
 }

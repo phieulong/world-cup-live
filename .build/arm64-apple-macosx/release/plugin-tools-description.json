@@ -36,11 +36,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Bracket.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift"
         },
         {
           "kind" : "file",
           "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Models.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Standings.swift"
         },
         {
           "kind" : "file",
@@ -62,8 +70,10 @@
         "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/API.swift.o",
         "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/App.swift.o",
         "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Badge.swift.o",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Bracket.swift.o",
         "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o",
         "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swift.o",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Standings.swift.o",
         "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Store.swift.o"
       ],
       "otherArguments" : [
@@ -122,11 +132,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Bracket.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o"
         },
         {
           "kind" : "file",
           "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Standings.swift.o"
         },
         {
           "kind" : "file",
@@ -142,8 +160,10 @@
         "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/API.swift",
         "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/App.swift",
         "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Badge.swift",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Bracket.swift",
         "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift",
         "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Models.swift",
+        "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Standings.swift",
         "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Store.swift"
       ],
       "tempsPath" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build",
@@ -164,8 +184,10 @@
       "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/API.swift",
       "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/App.swift",
       "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Badge.swift",
+      "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Bracket.swift",
       "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift",
       "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Models.swift",
+      "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Standings.swift",
       "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Store.swift",
       "-I",
       "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/Modules",
@@ -249,11 +271,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Bracket.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/ContentView.swift"
         },
         {
           "kind" : "file",
           "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Models.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/Sources/WorldCupLive/Standings.swift"
         },
         {
           "kind" : "file",
@@ -283,11 +313,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Bracket.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/ContentView.swift.o"
         },
         {
           "kind" : "file",
           "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Models.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/pc00002270/BnKProjects/WorldCupLive/.build/arm64-apple-macosx/release/WorldCupLive.build/Standings.swift.o"
         },
         {
           "kind" : "file",
